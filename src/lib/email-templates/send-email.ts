@@ -47,6 +47,69 @@ export class EmailSendError extends Error {
   get limited(): boolean {
     return this.status === 429;
   }
+
+  /**
+   * A setting is wrong (API key, sender), not the recipient: every send would fail the
+   * same way until it is fixed, so nothing may be recorded as sent.
+   */
+  get config(): boolean {
+    if (CONFIG_CODES.has(this.code)) return true;
+    // Resend answers a malformed sender with a generic validation error ("Invalid `from`
+    // field…"). Its test-sender refusal also names `from`, but that one is per recipient.
+    return this.code === "validation_error" && /invalid\s+`?from`?\s+field/i.test(this.message);
+  }
+}
+
+const CONFIG_CODES = new Set([
+  "missing_api_key",
+  "invalid_api_key",
+  "restricted_api_key",
+  "invalid_access",
+  "invalid_from_address",
+]);
+
+const ADDRESS = /^[^\s<>@"]+@[^\s<>@"]+\.[^\s<>@"]+$/;
+
+/**
+ * The sender from EMAIL_FROM: `name@domain` or `Name <name@domain>`. A bare `<name@domain>`
+ * and surrounding quotes are tidied up; anything else is a configuration error.
+ */
+export function emailFrom(setting: string | undefined): string {
+  let value = (setting ?? "")
+    .trim()
+    .replace(/^(["'])(.*)\1$/, "$2")
+    .trim();
+  if (!value) return DEFAULT_FROM;
+  const bare = /^<([^<>]+)>$/.exec(value);
+  if (bare?.[1]) value = bare[1].trim();
+  if (ADDRESS.test(value)) return value;
+  const named = /^([^<>@]+?)\s*<([^<>]+)>$/.exec(value);
+  if (named?.[1] && named[2] && ADDRESS.test(named[2].trim())) {
+    return `${named[1].trim()} <${named[2].trim()}>`;
+  }
+  throw new EmailSendError(
+    0,
+    "invalid_from_address",
+    "EMAIL_FROM must look like `name@domain` or `Name <name@domain>`",
+  );
+}
+
+/** The configuration error every send would hit, or null when sending can be tried. */
+export function emailConfigError(env: Record<string, string | undefined> = process.env) {
+  if (!env["RESEND_API_KEY"]) {
+    return new EmailSendError(0, "missing_api_key", "RESEND_API_KEY is not configured");
+  }
+  try {
+    emailFrom(env["EMAIL_FROM"]);
+    return null;
+  } catch (error) {
+    return error as EmailSendError;
+  }
+}
+
+/** Hides the local part of every e-mail address in a text that is about to be logged. */
+export function maskEmails(text: string): string {
+  return text.replace(/[^\s<>@"'`(),;:]+@([^\s<>@"'`(),;:]+)/g, "***@$1");
 }
 
 /** Renders a registered template and sends it through Resend. Any refusal throws EmailSendError. */
@@ -58,8 +121,9 @@ export async function sendTemplateEmail(
 ): Promise<SendTemplateEmailResult> {
   const apiKey = process.env["RESEND_API_KEY"];
   if (!apiKey) {
-    throw new Error("RESEND_API_KEY is not configured");
+    throw new EmailSendError(0, "missing_api_key", "RESEND_API_KEY is not configured");
   }
+  const from = emailFrom(process.env["EMAIL_FROM"]);
 
   const template = TEMPLATES[templateName];
   if (!template) {
@@ -92,7 +156,7 @@ export async function sendTemplateEmail(
         "Idempotency-Key": options.idempotencyKey || crypto.randomUUID(),
       },
       body: JSON.stringify({
-        from: process.env["EMAIL_FROM"] || DEFAULT_FROM,
+        from,
         to: [recipient],
         subject,
         html,

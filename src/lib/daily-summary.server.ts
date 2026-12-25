@@ -1,6 +1,11 @@
 import type { Lang } from "@/i18n";
 import type { DailySummaryProps, SummaryItem } from "@/lib/email-templates/daily-summary";
-import { EmailSendError, sendTemplateEmail } from "@/lib/email-templates/send-email";
+import {
+  EmailSendError,
+  emailConfigError,
+  maskEmails,
+  sendTemplateEmail,
+} from "@/lib/email-templates/send-email";
 import { addDays, isPast, summaryDue } from "@/lib/recurrence";
 import { rollMissed } from "@/lib/recurrence-sync";
 import {
@@ -40,8 +45,24 @@ function formatDay(lang: Lang, date: string): string {
 export async function runDailySummaries(now: Date, appUrl: string) {
   const unsubscribeSecret = process.env["UNSUBSCRIBE_SECRET"];
   if (!unsubscribeSecret) throw new Error("UNSUBSCRIBE_SECRET is not configured");
+  const result = {
+    checked: 0,
+    sent: 0,
+    nothingToSend: 0,
+    failed: 0,
+    rateLimited: false,
+    /** Set when a setting is wrong: the run stopped and recorded nothing as sent. */
+    configError: null as string | null,
+  };
+
+  // A wrong setting would fail every send: stop before anyone's day is touched.
+  const configError = emailConfigError();
+  if (configError) {
+    console.error(`daily summary: email is not configured (${configError.code})`);
+    result.configError = configError.code;
+    return result;
+  }
   const { supabaseAdmin: admin } = await import("@/integrations/supabase/client.server");
-  const result = { checked: 0, sent: 0, nothingToSend: 0, failed: 0, rateLimited: false };
 
   async function markSent(userId: string, day: string) {
     const { error } = await admin
@@ -145,14 +166,21 @@ export async function runDailySummaries(now: Date, appUrl: string) {
           break pages;
         }
         result.failed += 1;
+        // Code and Resend's explanation, with every e-mail address masked.
         console.error(
           "daily summary: send failed",
           error instanceof EmailSendError
-            ? error.code
+            ? `${error.code}: ${maskEmails(error.message)}`
             : error instanceof Error
-              ? error.message
+              ? maskEmails(error.message)
               : error,
         );
+        if (error instanceof EmailSendError && error.config) {
+          // A wrong setting fails every send the same way: stop, record nothing as sent,
+          // so today's summaries still go out in the first run after the fix.
+          result.configError = error.code;
+          break pages;
+        }
         // A refusal that will not change is not tried again every hour.
         if (error instanceof EmailSendError && !error.retryable) {
           await markSent(profile.id, clock.today);

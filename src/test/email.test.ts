@@ -1,6 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { EmailSendError, sendTemplateEmail } from "@/lib/email-templates/send-email";
+import { runDailySummaries } from "@/lib/daily-summary.server";
+import {
+  EmailSendError,
+  emailConfigError,
+  emailFrom,
+  maskEmails,
+  sendTemplateEmail,
+} from "@/lib/email-templates/send-email";
 import {
   createUnsubscribeToken,
   unsubscribeApiUrl,
@@ -121,5 +128,78 @@ describe("sending email through Resend", () => {
     await expect(sendTemplateEmail("daily-summary", "user@example.com")).rejects.toThrow(
       "RESEND_API_KEY",
     );
+  });
+});
+
+describe("the sender setting", () => {
+  it("accepts an address or a named address, and tidies up a bare <address>", () => {
+    expect(emailFrom("onboarding@resend.dev")).toBe("onboarding@resend.dev");
+    expect(emailFrom("Teendők <onboarding@resend.dev>")).toBe("Teendők <onboarding@resend.dev>");
+    expect(emailFrom("  Teendők<onboarding@resend.dev> ")).toBe("Teendők <onboarding@resend.dev>");
+    expect(emailFrom("<onboarding@resend.dev>")).toBe("onboarding@resend.dev");
+    expect(emailFrom('"Teendők <onboarding@resend.dev>"')).toBe("Teendők <onboarding@resend.dev>");
+    expect(emailFrom(undefined)).toBe("Teendők <onboarding@resend.dev>");
+  });
+
+  it("refuses anything else as a configuration error", () => {
+    for (const bad of ["Teendők", "onboarding@", "Teendők <>", "a@b <c@d.e>", "<a@b.c> x"]) {
+      const error = (() => {
+        try {
+          emailFrom(bad);
+          return null;
+        } catch (e) {
+          return e as EmailSendError;
+        }
+      })();
+      expect(error, bad).toBeInstanceOf(EmailSendError);
+      expect(error?.config, bad).toBe(true);
+    }
+  });
+
+  it("is checked together with the API key before any send", () => {
+    expect(emailConfigError({ EMAIL_FROM: "a@b.c" })?.code).toBe("missing_api_key");
+    expect(emailConfigError({ RESEND_API_KEY: "re_x", EMAIL_FROM: "Teendők" })?.code).toBe(
+      "invalid_from_address",
+    );
+    expect(emailConfigError({ RESEND_API_KEY: "re_x", EMAIL_FROM: "a@b.c" })).toBeNull();
+  });
+});
+
+describe("which refusals are configuration errors", () => {
+  it("counts a wrong key or sender, not a refused recipient", () => {
+    expect(new EmailSendError(403, "invalid_api_key", "API key is invalid").config).toBe(true);
+    expect(new EmailSendError(401, "restricted_api_key", "restricted").config).toBe(true);
+    expect(
+      new EmailSendError(422, "validation_error", "Invalid `from` field. The email address needs…")
+        .config,
+    ).toBe(true);
+    expect(
+      new EmailSendError(
+        403,
+        "validation_error",
+        "You can only send testing emails to your own email address (me@example.com). To send emails to other recipients, please verify a domain, and change the `from` address to an email using this domain.",
+      ).config,
+    ).toBe(false);
+    expect(new EmailSendError(429, "rate_limit_exceeded", "slow down").config).toBe(false);
+  });
+
+  it("masks every address before logging", () => {
+    expect(maskEmails("only to your own address (me.name+x@gmail.com), not a@b.co")).toBe(
+      "only to your own address (***@gmail.com), not ***@b.co",
+    );
+  });
+});
+
+describe("a daily summary run with a wrong setting", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("stops before touching anyone and reports the setting", async () => {
+    vi.stubEnv("UNSUBSCRIBE_SECRET", "secret");
+    vi.stubEnv("RESEND_API_KEY", "re_test");
+    vi.stubEnv("EMAIL_FROM", "<broken");
+    const errors = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const result = await runDailySummaries(new Date(), "https://app.example");
+    expect(result).toMatchObject({ checked: 0, sent: 0, configError: "invalid_from_address" });
+    errors.mockRestore();
   });
 });

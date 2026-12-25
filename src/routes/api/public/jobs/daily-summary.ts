@@ -23,7 +23,11 @@ export const Route = createFileRoute("/api/public/jobs/daily-summary")({
 
         const { runDailySummaries } = await import("@/lib/daily-summary.server");
         const result = await runDailySummaries(new Date(), appUrl(request));
-        return Response.json({ success: true, ...result });
+        // A configuration error is a failed run: it shows as 500 in the scheduler's log.
+        return Response.json(
+          { success: result.configError === null, ...result },
+          { status: result.configError === null ? 200 : 500 },
+        );
       },
     },
   },
