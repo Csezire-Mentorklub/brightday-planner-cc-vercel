@@ -79,15 +79,25 @@ export function useFreshGoogleEvents() {
 
 class PopupClosed extends Error {}
 
+interface OAuthCompletion {
+  code: string;
+  state: string;
+}
+
 function waitForOAuthCompletion(popup: Window) {
-  return new Promise<string | null>((resolve, reject) => {
+  return new Promise<OAuthCompletion>((resolve, reject) => {
     let poll: number | undefined;
     const cleanup = () => {
       window.removeEventListener("message", onMessage);
       if (poll !== undefined) window.clearInterval(poll);
     };
     const onMessage = (event: MessageEvent) => {
-      const data = event.data as { type?: unknown; connectorId?: unknown; code?: unknown } | null;
+      const data = event.data as {
+        type?: unknown;
+        connectorId?: unknown;
+        code?: unknown;
+        state?: unknown;
+      } | null;
       const type = data?.type;
       if (
         event.origin !== window.location.origin ||
@@ -98,8 +108,12 @@ function waitForOAuthCompletion(popup: Window) {
         return;
       }
       cleanup();
-      if (type === "appUserConnectorOAuthComplete") {
-        resolve(typeof data?.code === "string" ? data.code : null);
+      if (
+        type === "appUserConnectorOAuthComplete" &&
+        typeof data?.code === "string" &&
+        typeof data.state === "string"
+      ) {
+        resolve({ code: data.code, state: data.state });
         return;
       }
       popup.close();
@@ -124,7 +138,7 @@ export function useGoogleConnect() {
 
   async function connect(reconnect: boolean) {
     // Open the window during the tap, before any waiting, or the browser blocks it.
-    const popup = window.open("", "lovable-oauth", "width=600,height=720");
+    const popup = window.open("", "google-oauth", "width=600,height=720");
     if (!popup) {
       toast.error(t("settings.googlePopup"));
       return;
@@ -134,8 +148,8 @@ export function useGoogleConnect() {
       const { authorizationUrl } = await start();
       const completion = waitForOAuthCompletion(popup);
       popup.location.href = authorizationUrl;
-      const code = await completion;
-      if (code) await complete({ data: { code } });
+      const { code, state } = await completion;
+      await complete({ data: { code, state } });
       await queryClient.invalidateQueries({ queryKey: ["google"] });
       toast.success(
         t(reconnect ? "settings.googleReconnectedToast" : "settings.googleConnectedToast"),

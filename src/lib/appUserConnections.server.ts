@@ -2,6 +2,20 @@
 // the browser can never read this table.
 import { decryptConnectionKey, encryptConnectionKey } from "@/lib/connectionKeyCrypto.server";
 
+/**
+ * The stored key, or null when it cannot be used here: encrypted with another secret, or
+ * a handle of Lovable's connector gateway (`lovack_…`) saved before the move to the app's
+ * own Google OAuth client. Such a user has to connect again.
+ */
+function usableKey(ciphertext: string): string | null {
+  try {
+    const key = decryptConnectionKey(ciphertext);
+    return key.startsWith("lovack_") ? null : key;
+  } catch {
+    return null;
+  }
+}
+
 export async function saveConnectionKeyForUser(
   userId: string,
   connectorId: string,
@@ -30,7 +44,7 @@ export async function getConnectionKeyForUser(userId: string, connectorId: strin
     .eq("connector_id", connectorId)
     .maybeSingle();
   if (error) throw error;
-  return data ? decryptConnectionKey(data.connection_key_ciphertext) : null;
+  return data ? usableKey(data.connection_key_ciphertext) : null;
 }
 
 /** The stored handle and whether the user has to renew their access first. */
@@ -43,12 +57,11 @@ export async function getConnectionForUser(userId: string, connectorId: string) 
     .eq("connector_id", connectorId)
     .maybeSingle();
   if (error) throw error;
-  return data
-    ? {
-        key: decryptConnectionKey(data.connection_key_ciphertext),
-        reconnectRequired: data.reconnect_required,
-      }
-    : null;
+  if (!data) return null;
+  const key = usableKey(data.connection_key_ciphertext);
+  return key
+    ? { key, reconnectRequired: data.reconnect_required }
+    : { key: null, reconnectRequired: true };
 }
 
 /** Remembers that this user's access must be renewed; cleared when they reconnect. */

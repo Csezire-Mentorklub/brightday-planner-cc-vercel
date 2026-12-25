@@ -1,6 +1,6 @@
-// Landing page of the Google consent window. Plain HTML with no sign-in: it only
-// hands the one-time code back to the window that opened it, which finishes the
-// connection as the signed-in user.
+// Landing page of the Google consent window (the OAuth client's redirect URI). Plain HTML
+// with no sign-in: it only hands the one-time code and the signed state back to the window
+// that opened it, which finishes the connection as the signed-in user.
 import { createFileRoute } from "@tanstack/react-router";
 
 import { safeInlineJson } from "@/lib/inline-json";
@@ -10,22 +10,16 @@ export const Route = createFileRoute("/api/oauth/google/return")({
     handlers: {
       GET: async ({ request }) => {
         const url = new URL(request.url);
-        const connectorId = url.searchParams.get("connector_id") ?? "";
+        const connectorId = "google_calendar";
         const code = url.searchParams.get("code") ?? "";
-        const success = url.searchParams.get("success") === "true";
-        const offlineAccessAllowed = url.searchParams.get("offline_access_allowed");
+        const state = url.searchParams.get("state") ?? "";
+        // Google answers ?error=access_denied when the user cancels.
         const error = url.searchParams.get("error");
 
         const result =
-          success && offlineAccessAllowed === "false"
-            ? { success: true, connectorId, code: null }
-            : success && code
-              ? { success: true, connectorId, code }
-              : {
-                  success: false,
-                  connectorId,
-                  error: error ?? (success ? "Missing code" : "OAuth failed"),
-                };
+          !error && code && state
+            ? { success: true, connectorId, code, state }
+            : { success: false, connectorId, error: error ?? "Missing code" };
 
         const escapeHtml = (str: string) =>
           str
@@ -44,7 +38,12 @@ export const Route = createFileRoute("/api/oauth/google/return")({
   <script>
     const result = ${safeJson};
     const type = result.success ? "appUserConnectorOAuthComplete" : "appUserConnectorOAuthFailed";
-    const message = { type, connectorId: result.connectorId, code: result.code ?? null };
+    const message = {
+      type,
+      connectorId: result.connectorId,
+      code: result.code ?? null,
+      state: result.state ?? null,
+    };
     if (window.opener && window.opener !== window) {
       window.opener.postMessage(message, window.location.origin);
     }

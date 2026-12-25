@@ -26,11 +26,13 @@ export const hu: Dictionary = {
   "landing.cta": "Kezdd el ingyen",
   "landing.signIn": "Belépés",
   "landing.f1Title": "Listák a saját színeidben",
-  "landing.f1Text": "Minden lista saját színt és ikont kap, így egy pillantásra megtalálsz mindent.",
+  "landing.f1Text":
+    "Minden lista saját színt és ikont kap, így egy pillantásra megtalálsz mindent.",
   "landing.f2Title": "Magától rendeződik",
   "landing.f2Text": "A fontos és sürgős feladatok automatikusan a lista elejére kerülnek.",
   "landing.f3Title": "Vizsgára készen",
-  "landing.f3Text": "A tanulós feladatok visszaszámolják a napokat, a nagy munkát pedig lépésekre bonthatod.",
+  "landing.f3Text":
+    "A tanulós feladatok visszaszámolják a napokat, a nagy munkát pedig lépésekre bonthatod.",
 
   "auth.signInTab": "Belépés",
   "auth.signUpTab": "Regisztráció",
@@ -60,8 +62,7 @@ export const hu: Dictionary = {
   "auth.errExists": "Ezzel az e-mail-címmel már van fiók. Próbálj belépni!",
   "auth.errWeak": "Ez a jelszó túl gyenge, vagy szerepelt egy adatszivárgásban. Válassz másikat!",
   "auth.weakLength": "Ez a jelszó túl rövid: legalább 10 karakter legyen.",
-  "auth.weakCharacters":
-    "A jelszóban legyen kisbetű, nagybetű és szám is.",
+  "auth.weakCharacters": "A jelszóban legyen kisbetű, nagybetű és szám is.",
   "auth.weakPwned": "Ez a jelszó szerepelt egy ismert adatszivárgásban. Válassz másikat!",
   "auth.errGoogle": "A Google-belépés nem sikerült. Próbáld újra!",
 
@@ -192,7 +193,8 @@ export const hu: Dictionary = {
   "repeat.skip": "Ezt most kihagyom",
   "repeat.history": "Előzmények",
   "repeat.historyTitle": "Alkalmak előzményei",
-  "repeat.historyEmpty": "Még nincs előzmény. Itt jelennek meg az elvégzett, kihagyott és kimaradt alkalmak.",
+  "repeat.historyEmpty":
+    "Még nincs előzmény. Itt jelennek meg az elvégzett, kihagyott és kimaradt alkalmak.",
   "repeat.status.completed": "Elvégezve",
   "repeat.status.skipped": "Kihagyva",
   "repeat.status.missed": "Kimaradt",
@@ -205,7 +207,8 @@ export const hu: Dictionary = {
   "notif.bell": "Értesítések",
   "notif.bellUnread": "Értesítések, {count} olvasatlan",
   "notif.emptyTitle": "Mindennel képben vagy",
-  "notif.emptyText": "Itt jelennek meg a lejárt, a ma és holnap esedékes feladatok, valamint a naptárütközések.",
+  "notif.emptyText":
+    "Itt jelennek meg a lejárt, a ma és holnap esedékes feladatok, valamint a naptárütközések.",
   "notif.overdue": "Lejárt",
   "notif.upcoming": "Hamarosan esedékes",
   "notif.conflict": "Ütközik egy Google Naptár-eseménnyel",
@@ -229,7 +232,17 @@ export const hu: Dictionary = {
   "email.more": "…és még {count}",
   "email.open": "Teendők megnyitása",
   "email.summary": "{overdue} lejárt · {today} mára · {upcoming} a következő 7 napban",
-  "email.why": "Azért kapod ezt a levelet, mert a Teendők beállításaiban be van kapcsolva a napi összefoglaló.",
+  "email.why":
+    "Azért kapod ezt a levelet, mert a Teendők beállításaiban be van kapcsolva a napi összefoglaló.",
+  "email.unsubscribe": "Napi összefoglaló leállítása",
+
+  "unsubscribe.title": "Napi összefoglaló leállítása",
+  "unsubscribe.text":
+    "Többé nem kapod meg a napi összefoglaló levelet. A beállításokban bármikor újra bekapcsolhatod.",
+  "unsubscribe.confirm": "Levelek leállítása",
+  "unsubscribe.done": "Kész: a napi összefoglaló leveleket kikapcsoltuk.",
+  "unsubscribe.invalid":
+    "Ez a link nem érvényes. A napi összefoglalót a beállításokban kapcsolhatod ki.",
   "nav.calendar": "Naptár",
   "cal.title": "Naptár",
   "cal.view": "Nézet",
@@ -243,7 +256,8 @@ export const hu: Dictionary = {
   "cal.load": "{planned} betervezve a napi {max} keretből",
   "cal.loadShort": "{planned} / {max}",
   "cal.overloaded": "{day}: {extra} idővel több a napi maximumnál.",
-  "cal.connectHint": "Kapcsold össze a Google Naptárat a beállításokban, hogy itt lásd az eseményeidet.",
+  "cal.connectHint":
+    "Kapcsold össze a Google Naptárat a beállításokban, hogy itt lásd az eseményeidet.",
   "cal.googleReconnect": "A Google Naptár-hozzáférésedet meg kell újítani.",
   "cal.googleError": "A Google Naptár eseményeit most nem sikerült betölteni.",
   "cal.googleBusy": "A Google Naptár most túlterhelt. Próbáld újra egy perc múlva.",
@@ -327,7 +341,8 @@ export const hu: Dictionary = {
   "settings.currentWrong": "A jelenlegi jelszó nem jó.",
   "settings.passwordMismatch": "A két új jelszó nem egyezik.",
   "settings.passwordSame": "Az új jelszó legyen más, mint a mostani.",
-  "settings.passwordSaved": "A jelszó elmentve. Mostantól az e-mail-címeddel és ezzel a jelszóval is beléphetsz.",
+  "settings.passwordSaved":
+    "A jelszó elmentve. Mostantól az e-mail-címeddel és ezzel a jelszóval is beléphetsz.",
   "settings.reauthHelp":
     "A biztonságod érdekében e-mailben küldtünk egy megerősítő kódot. Add meg, és elmentjük az új jelszót.",
   "settings.reauthCode": "Megerősítő kód",

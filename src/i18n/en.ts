@@ -50,7 +50,8 @@ export const en = {
   "auth.newPassword": "New password",
   "auth.setNewPassword": "Set new password",
   "auth.passwordUpdated": "Your password has been updated.",
-  "auth.passwordMin": "At least 10 characters, with a lowercase letter, an uppercase letter and a number.",
+  "auth.passwordMin":
+    "At least 10 characters, with a lowercase letter, an uppercase letter and a number.",
   "auth.invalidLink": "This reset link is invalid or has expired. Request a new one.",
   "auth.errInvalid": "Wrong email or password.",
   "auth.errNotConfirmed": "Please confirm your email first. Check your inbox for the link.",
@@ -189,7 +190,8 @@ export const en = {
   "repeat.skip": "Skip this one",
   "repeat.history": "History",
   "repeat.historyTitle": "Occurrence history",
-  "repeat.historyEmpty": "Nothing yet. Completed, skipped and missed occurrences will show up here.",
+  "repeat.historyEmpty":
+    "Nothing yet. Completed, skipped and missed occurrences will show up here.",
   "repeat.status.completed": "Completed",
   "repeat.status.skipped": "Skipped",
   "repeat.status.missed": "Missed",
@@ -202,7 +204,8 @@ export const en = {
   "notif.bell": "Notifications",
   "notif.bellUnread": "Notifications, {count} unread",
   "notif.emptyTitle": "You're all caught up",
-  "notif.emptyText": "Overdue tasks, tasks due today or tomorrow and calendar conflicts will show up here.",
+  "notif.emptyText":
+    "Overdue tasks, tasks due today or tomorrow and calendar conflicts will show up here.",
   "notif.overdue": "Overdue",
   "notif.upcoming": "Due soon",
   "notif.conflict": "Overlaps a Google Calendar event",
@@ -226,7 +229,17 @@ export const en = {
   "email.more": "…and {count} more",
   "email.open": "Open Teendők",
   "email.summary": "{overdue} overdue · {today} due today · {upcoming} in the next 7 days",
-  "email.why": "You get this email because the daily summary is turned on in your Teendők settings.",
+  "email.why":
+    "You get this email because the daily summary is turned on in your Teendők settings.",
+  "email.unsubscribe": "Stop the daily summary emails",
+
+  "unsubscribe.title": "Stop the daily summary",
+  "unsubscribe.text":
+    "You will no longer get the daily summary email. You can turn it back on any time in the settings.",
+  "unsubscribe.confirm": "Stop the emails",
+  "unsubscribe.done": "Done: the daily summary emails are turned off.",
+  "unsubscribe.invalid":
+    "This link is not valid. Turn the daily summary off in the settings instead.",
   "nav.calendar": "Calendar",
   "cal.title": "Calendar",
   "cal.view": "View",
@@ -267,7 +280,8 @@ export const en = {
   "plan.part": "Part {part} of {parts}",
   "plan.late": "Doesn't fit before its deadline ({deadline}). This slot is after it.",
   "plan.unfitTitle": "No free time found",
-  "plan.unfit": "“{title}” ({duration}) doesn't fit in your available hours in the next {days} days.",
+  "plan.unfit":
+    "“{title}” ({duration}) doesn't fit in your available hours in the next {days} days.",
   "plan.nothing": "There are no open tasks without a planned time.",
   "plan.accepted": "Added to your calendar.",
   "plan.moveTitle": "Move suggestion",
@@ -285,8 +299,7 @@ export const en = {
   "clash.keep": "Keep this time",
   "clash.googleEvent": "Google Calendar: {title}",
   "check.failed": "The conflict check with Google Calendar could not be completed.",
-  "check.busy":
-    "Google Calendar is busy right now, so the conflict check could not be completed.",
+  "check.busy": "Google Calendar is busy right now, so the conflict check could not be completed.",
   "plan.noGoogle":
     "Google Calendar couldn't be reached, so this plan doesn't take your events into account.",
   "conflict.none": "No free slot found.",
@@ -324,7 +337,8 @@ export const en = {
   "settings.currentWrong": "Your current password is wrong.",
   "settings.passwordMismatch": "The two new passwords don't match.",
   "settings.passwordSame": "The new password must be different from the current one.",
-  "settings.passwordSaved": "Password saved. You can now sign in with your email address and this password.",
+  "settings.passwordSaved":
+    "Password saved. You can now sign in with your email address and this password.",
   "settings.reauthHelp":
     "For your security we've emailed you a confirmation code. Enter it to save the new password.",
   "settings.reauthCode": "Confirmation code",

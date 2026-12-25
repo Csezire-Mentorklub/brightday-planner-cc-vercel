@@ -1,6 +1,7 @@
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 
-// Lovable auto-provisions APP_USER_CONNECTION_KEY_SECRET (base64, 32 bytes).
+// APP_USER_CONNECTION_KEY_SECRET: 32 random bytes, base64 (e.g. `openssl rand -base64 32`).
+// It must stay the same as long as stored connections should keep working.
 function key(): Buffer {
   const raw = process.env["APP_USER_CONNECTION_KEY_SECRET"];
   if (!raw) throw new Error("APP_USER_CONNECTION_KEY_SECRET is not set");

@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { disconnectAppUser } from "@/integrations/lovable/appUserConnector";
 import {
   hashPushToken,
   isAlreadyDisconnectedError,
@@ -14,6 +13,7 @@ import {
   withBackoff,
   zonedDayStart,
 } from "@/lib/google-events";
+import { GoogleAuthError, revokeGoogleToken } from "@/lib/google-oauth.server";
 import { buildConflictNotices } from "@/lib/notifications";
 import { findFreeSlot, DEFAULT_AVAILABILITY } from "@/lib/planner";
 
@@ -67,9 +67,8 @@ describe("overlaps between planned blocks and events", () => {
   });
 
   it("treats an all-day event as the whole day in the user's time zone", () => {
-    const slot = eventInterval(
-      { start: "2027-01-04", end: "2027-01-05", allDay: true },
-      (date) => zonedDayStart(date, "Europe/Budapest"),
+    const slot = eventInterval({ start: "2027-01-04", end: "2027-01-05", allDay: true }, (date) =>
+      zonedDayStart(date, "Europe/Budapest"),
     );
     expect(slot).toEqual({
       start: Date.parse("2027-01-03T23:00:00Z"),
@@ -167,39 +166,28 @@ describe("free slot offered for a taken time", () => {
 describe("disconnecting an unknown or revoked Google connection", () => {
   afterEach(() => {
     vi.unstubAllEnvs();
-    vi.unstubAllGlobals();
   });
 
-  it.each(["unknown_connection_api_key", "credential_revoked"])(
-    "treats %s as already disconnected",
-    async (type) => {
-      vi.stubEnv("LOVABLE_API_KEY", "test-key");
-      vi.stubGlobal(
-        "fetch",
-        vi.fn().mockResolvedValue(new Response(JSON.stringify({ type }), { status: 401 })),
-      );
-      const error = await disconnectAppUser({
-        gatewayBaseUrl: "https://connector-gateway.lovable.dev",
-        connectionAPIKey: "test-connection-key",
-        connectorId: "google_calendar",
-      }).catch((reason: unknown) => reason);
-      expect(isAlreadyDisconnectedError(error)).toBe(true);
-    },
-  );
+  const answer = (status: number, body: object) =>
+    vi.fn<typeof fetch>().mockResolvedValue(new Response(JSON.stringify(body), { status }));
+
+  it("treats a token Google no longer knows as already revoked", async () => {
+    await expect(
+      revokeGoogleToken("test-refresh-token", answer(400, { error: "invalid_token" })),
+    ).resolves.toBeUndefined();
+  });
+
+  it.each(["invalid_grant", "invalid_token"])("treats %s as already disconnected", (code) => {
+    expect(isAlreadyDisconnectedError(new GoogleAuthError(400, code))).toBe(true);
+  });
 
   it("does not hide other disconnect failures", async () => {
-    vi.stubEnv("LOVABLE_API_KEY", "test-key");
-    vi.stubGlobal(
-      "fetch",
-      vi
-        .fn()
-        .mockResolvedValue(new Response(JSON.stringify({ type: "server_error" }), { status: 500 })),
-    );
-    const error = await disconnectAppUser({
-      gatewayBaseUrl: "https://connector-gateway.lovable.dev",
-      connectionAPIKey: "test-connection-key",
-      connectorId: "google_calendar",
-    }).catch((reason: unknown) => reason);
+    const error = await revokeGoogleToken(
+      "test-refresh-token",
+      answer(500, { error: "server_error" }),
+    ).catch((reason: unknown) => reason);
+    expect(error).toBeInstanceOf(GoogleAuthError);
     expect(isAlreadyDisconnectedError(error)).toBe(false);
+    expect(isAlreadyDisconnectedError(new Error("network"))).toBe(false);
   });
 });

@@ -11,7 +11,6 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
 import { useI18n } from "@/i18n";
 import { supabase } from "@/integrations/supabase/client";
@@ -24,9 +23,7 @@ function NotFoundComponent() {
       <div className="max-w-md text-center">
         <h1 className="text-7xl font-bold text-foreground">404</h1>
         <h2 className="mt-4 text-xl font-black text-foreground">{t("common.notFoundTitle")}</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          {t("common.notFoundText")}
-        </p>
+        <p className="mt-2 text-sm text-muted-foreground">{t("common.notFoundText")}</p>
         <div className="mt-6">
           <Link
             to="/"
@@ -44,19 +41,13 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
   const { t } = useI18n();
-  useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
-  }, [error]);
-
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-xl font-black tracking-tight text-foreground">
           {t("common.loadErrorTitle")}
         </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          {t("common.loadErrorText")}
-        </p>
+        <p className="mt-2 text-sm text-muted-foreground">{t("common.loadErrorText")}</p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
             onClick={() => {
@@ -88,9 +79,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Teendők" },
-      { name: "description", content: "A colorful to-do list that sorts your tasks by importance and deadline." },
+      {
+        name: "description",
+        content: "A colorful to-do list that sorts your tasks by importance and deadline.",
+      },
       { property: "og:title", content: "Teendők" },
-      { property: "og:description", content: "A colorful to-do list that sorts your tasks by importance and deadline." },
+      {
+        property: "og:description",
+        content: "A colorful to-do list that sorts your tasks by importance and deadline.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
